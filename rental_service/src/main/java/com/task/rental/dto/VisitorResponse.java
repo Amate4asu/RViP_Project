@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 
 public record VisitorResponse(
         Long id,
-        String fullName,
+        String lastName,
+        String firstName,
+        String middleName,
         String phone,
         String email,
         LocalDateTime registeredAt,

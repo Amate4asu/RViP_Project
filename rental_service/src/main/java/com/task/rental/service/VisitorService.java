@@ -23,7 +23,9 @@ public class VisitorService {
     @Transactional
     public VisitorResponse create(VisitorRequest request) {
         Visitor visitor = new Visitor(
-                request.fullName().trim(),
+                request.lastName().trim(),
+                request.firstName().trim(),
+                request.middleName() == null ? null : request.middleName().trim(),
                 request.phone().trim(),
                 request.email(),
                 LocalDateTime.now()
@@ -53,7 +55,9 @@ public class VisitorService {
         Visitor visitor = getVisitor(id);
         ensureActive(visitor);
 
-        visitor.setFullName(request.fullName().trim());
+        visitor.setLastName(request.lastName().trim());
+        visitor.setFirstName(request.firstName().trim());
+        visitor.setMiddleName(request.middleName() == null ? null : request.middleName().trim());
         visitor.setPhone(request.phone().trim());
         visitor.setEmail(request.email());
 
@@ -138,7 +142,9 @@ public class VisitorService {
     private VisitorResponse toResponse(Visitor visitor) {
         return new VisitorResponse(
                 visitor.getId(),
-                visitor.getFullName(),
+                visitor.getLastName(),
+                visitor.getFirstName(),
+                visitor.getMiddleName(),
                 visitor.getPhone(),
                 visitor.getEmail(),
                 visitor.getRegisteredAt(),

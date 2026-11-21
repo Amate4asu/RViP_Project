@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-split-full-name
+      author: student
+      changes:
+        - addColumn:
+            tableName: visitors
+            columns:
+              - column:
+                  name: last_name
+                  type: VARCHAR(100)
+              - column:
+                  name: first_name
+                  type: VARCHAR(100)
+              - column:
+                  name: middle_name
+                  type: VARCHAR(100)
+
+        - sql:
+            sql: |
+              UPDATE visitors
+              SET last_name  = split_part(full_name, ' ', 1),
+                  first_name = split_part(full_name, ' ', 2),
+                  middle_name = split_part(full_name, ' ', 3)
+              WHERE full_name IS NOT NULL;
+
+        - addNotNullConstraint:
+            tableName: visitors
+            columnName: last_name
+            columnDataType: VARCHAR(100)
+        - addNotNullConstraint:
+            tableName: visitors
+            columnName: first_name
+            columnDataType: VARCHAR(100)
+
+        - dropColumn:
+            tableName: visitors
+            columnName: full_name
+
+      rollback:
+        - addColumn:
+            tableName: visitors
+            columns:
+              - column:
+                  name: full_name
+                  type: VARCHAR(200)
+        - sql:
+            sql: |
+              UPDATE visitors
+              SET full_name = CONCAT_WS(' ', last_name, first_name, middle_name);
+        - dropColumn:
+            tableName: visitors
+            columnName: last_name
+        - dropColumn:
+            tableName: visitors
+            columnName: first_name
+        - dropColumn:
+            tableName: visitors
+            columnName: middle_name

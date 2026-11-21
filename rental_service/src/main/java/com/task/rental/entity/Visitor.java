@@ -12,8 +12,14 @@ public class Visitor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "full_name", nullable = false, length = 200)
-    private String fullName;
+    @Column(name = "last_name", nullable = false, length = 100)
+    private String lastName;
+
+    @Column(name = "first_name", nullable = false, length = 100)
+    private String firstName;
+
+    @Column(name = "middle_name", length = 100)
+    private String middleName;
 
     @Column(nullable = false, length = 30)
     private String phone;
@@ -34,12 +40,16 @@ public class Visitor {
     }
 
     public Visitor(
-            String fullName,
+            String lastName,
+            String firstName,
+            String middleName,
             String phone,
             String email,
             LocalDateTime registeredAt
     ) {
-        this.fullName = fullName;
+        this.lastName = lastName;
+        this.firstName = firstName;
+        this.middleName = middleName;
         this.phone = phone;
         this.email = email;
         this.registeredAt = registeredAt;
@@ -50,14 +60,29 @@ public class Visitor {
         return id;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getMiddleName() {
+        return middleName;
+    }
+
+    public void setMiddleName(String middleName) {
+        this.middleName = middleName;
+    }
     public String getPhone() {
         return phone;
     }
