@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+
+            - id: rental-service
+              uri: ${RENTAL_SERVICE_URL:http://localhost:8080}
+              predicates:
+                - Path=/api/v1/visitors/**
+
+            - id: report-service
+              uri: ${REPORT_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/reports/**
+
+server:
+  port: 8081
