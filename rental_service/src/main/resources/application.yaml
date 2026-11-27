@@ -23,3 +23,7 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+report:
+  service:
+    url: ${REPORT_SERVICE_URL:http://localhost:8082}
