@@ -40,6 +40,41 @@ services:
     networks:
       - rental-network
 
+  report-service:
+    build:
+      context: ./report_service
+      dockerfile: Dockerfile
+    container_name: rental-report-service
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rental-network
+
+  api-gateway:
+    build:
+      context: ./api_gateway
+      dockerfile: Dockerfile
+    container_name: rental-api-gateway
+    restart: unless-stopped
+    environment:
+      RENTAL_SERVICE_URL: http://app:8080
+      REPORT_SERVICE_URL: http://report-service:8082
+    ports:
+      - "8081:8081"
+    depends_on:
+      - app
+      - report-service
+    networks:
+      - rental-network
+
 volumes:
   postgres_data:
 
