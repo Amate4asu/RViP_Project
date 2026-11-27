@@ -2,6 +2,8 @@ package com.task.report.controller;
 
 import com.task.report.dto.VisitorReportDto;
 import com.task.report.service.ReportService;
+import com.task.report.dto.FileStorageResponse;
+import com.task.report.service.CsvReportService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,9 +13,14 @@ import java.util.List;
 public class ReportController {
 
     private final ReportService reportService;
+    private final CsvReportService csvReportService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(
+            ReportService reportService,
+            CsvReportService csvReportService
+    ) {
         this.reportService = reportService;
+        this.csvReportService = csvReportService;
     }
 
     @GetMapping("/visitors")
@@ -27,6 +34,11 @@ public class ReportController {
                 reportService.getTotalVisitors(),
                 reportService.getVisitorsWithDisks()
         );
+    }
+
+    @PostMapping("/visitors/export")
+    public FileStorageResponse exportVisitorsReport() {
+        return csvReportService.generateAndSaveVisitorsReport();
     }
 
     public record VisitorSummaryDto(

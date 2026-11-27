@@ -7,6 +7,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import com.task.rental.dto.FileStorageResponse;
 
 import java.util.List;
 
@@ -37,6 +38,14 @@ public class ReportClient {
         return restTemplate.getForObject(
                 reportServiceUrl + "/api/v1/reports/visitors/summary",
                 VisitorSummaryDto.class
+        );
+    }
+
+    public FileStorageResponse exportVisitorsReport() {
+        return restTemplate.postForObject(
+                reportServiceUrl + "/api/v1/reports/visitors/export",
+                null,
+                FileStorageResponse.class
         );
     }
 }
