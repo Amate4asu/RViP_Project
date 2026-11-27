@@ -1,3 +1,14 @@
 spring:
   application:
-    name: storage
+    name: file-storage-service
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8083
+
+file:
+  storage:
+    directory: ${FILE_STORAGE_DIRECTORY:./storage}

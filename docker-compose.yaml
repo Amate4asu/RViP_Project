@@ -57,10 +57,13 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       LOGSTASH_DESTINATION: logstash:5000
+      FILE_STORAGE_SERVICE_URL: http://file-storage-service:8083
     depends_on:
       postgres:
         condition: service_healthy
       logstash:
+        condition: service_started
+      file-storage-service:
         condition: service_started
     networks:
       - rental-network
@@ -128,9 +131,24 @@ services:
     networks:
       - rental-network
 
+  file-storage-service:
+    build:
+      context: ./file_storage_service
+      dockerfile: Dockerfile
+    container_name: file-storage-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8083
+      FILE_STORAGE_DIRECTORY: /app/storage
+    volumes:
+      - reports_data:/app/storage
+    networks:
+      - rental-network
+
 volumes:
   postgres_data:
   elasticsearch_data:
+  reports_data:
 
 networks:
   rental-network:

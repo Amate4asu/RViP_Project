@@ -4,8 +4,10 @@ import com.task.rental.client.ReportClient;
 import com.task.rental.dto.VisitorReportDto;
 import com.task.rental.dto.VisitorSummaryDto;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.task.rental.dto.FileStorageResponse;
 
 import java.util.List;
 
@@ -27,5 +29,10 @@ public class ReportController {
     @GetMapping("/visitors/summary")
     public VisitorSummaryDto getVisitorsSummary() {
         return reportClient.getVisitorsSummary();
+    }
+
+    @PostMapping("/visitors/export")
+    public FileStorageResponse exportVisitorsReport() {
+        return reportClient.exportVisitorsReport();
     }
 }
