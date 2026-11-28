@@ -27,3 +27,8 @@ springdoc:
 report:
   service:
     url: ${REPORT_SERVICE_URL:http://localhost:8082}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0

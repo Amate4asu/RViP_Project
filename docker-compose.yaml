@@ -33,12 +33,15 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       REPORT_SERVICE_URL: http://report-service:8082
+      LOGSTASH_DESTINATION: logstash:5000
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
       report-service:
+        condition: service_started
+      logstash:
         condition: service_started
     networks:
       - rental-network
@@ -53,9 +56,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      LOGSTASH_DESTINATION: logstash:5000
     depends_on:
       postgres:
         condition: service_healthy
+      logstash:
+        condition: service_started
     networks:
       - rental-network
 
@@ -67,15 +73,64 @@ services:
     restart: unless-stopped
     environment:
       RENTAL_SERVICE_URL: http://app:8080
+      LOGSTASH_DESTINATION: logstash:5000
     ports:
       - "8081:8081"
     depends_on:
-      - app
+      app:
+        condition: service_started
+      logstash:
+        condition: service_started
+    networks:
+      - rental-network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    container_name: rental-elasticsearch
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - rental-network
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.5.7
+    container_name: rental-logstash
+    restart: unless-stopped
+    environment:
+      LS_JAVA_OPTS: "-Xms256m -Xmx256m"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./elk/logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    depends_on:
+      - elasticsearch
+    networks:
+      - rental-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.7
+    container_name: rental-kibana
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      XPACK_SECURITY_ENABLED: "false"
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      - elasticsearch
     networks:
       - rental-network
 
 volumes:
   postgres_data:
+  elasticsearch_data:
 
 networks:
   rental-network:
