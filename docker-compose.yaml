@@ -157,6 +157,20 @@ services:
     networks:
       - rental-network
 
+  file-storage-service:
+    build:
+      context: ./file_storage_service
+      dockerfile: Dockerfile
+    container_name: file-storage-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8083
+      FILE_STORAGE_DIRECTORY: /app/storage
+    volumes:
+      - reports_data:/app/storage
+    networks:
+      - rental-network
+
 volumes:
   postgres_data:
   elasticsearch_data:
