@@ -1,0 +1,116 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-s3-buckets
+      author: task
+      changes:
+        - createTable:
+            tableName: s3_buckets
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(63)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_s3_buckets_name
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: s3_buckets
+
+  - changeSet:
+      id: 002-create-s3-objects
+      author: task
+      changes:
+        - createTable:
+            tableName: s3_objects
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: bucket_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: object_key
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: storage_path
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_s3_objects_storage_path
+
+              - column:
+                  name: content_type
+                  type: VARCHAR(255)
+
+              - column:
+                  name: object_size
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: etag
+                  type: VARCHAR(128)
+
+              - column:
+                  name: last_modified
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: user_metadata
+                  type: JSONB
+
+        - addForeignKeyConstraint:
+            baseTableName: s3_objects
+            baseColumnNames: bucket_id
+            referencedTableName: s3_buckets
+            referencedColumnNames: id
+            constraintName: fk_s3_objects_bucket
+            onDelete: CASCADE
+
+        - addUniqueConstraint:
+            tableName: s3_objects
+            columnNames: bucket_id, object_key
+            constraintName: uk_s3_objects_bucket_key
+
+        - createIndex:
+            tableName: s3_objects
+            indexName: idx_s3_objects_bucket_id
+            columns:
+              - column:
+                  name: bucket_id
+
+      rollback:
+        - dropTable:
+            tableName: s3_objects

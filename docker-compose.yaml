@@ -139,9 +139,21 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8083
-      FILE_STORAGE_DIRECTORY: /app/storage
+      FILE_STORAGE_DIRECTORY: /app/storagee
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      S3_ACCESS_KEY: test-access-key
+      S3_SECRET_KEY: test-secret-key-change-me
+      S3_REGION: us-east-1
+    ports:
+      - "127.0.0.1:8083:8083"
     volumes:
       - reports_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - rental-network
 
