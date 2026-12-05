@@ -1,10 +1,13 @@
-
 package com.task.report.service;
 
-import com.task.report.client.FileStorageClient;
 import com.task.report.dto.FileStorageResponse;
 import com.task.report.dto.VisitorReportDto;
+import com.task.report.entity.OutboxMessage;
+import com.task.report.entity.ReportSaga;
+import com.task.report.repository.OutboxRepository;
+import com.task.report.repository.ReportSagaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -15,19 +18,23 @@ import java.util.List;
 public class CsvReportService {
 
     private final ReportService reportService;
-    private final FileStorageClient fileStorageClient;
+    private final OutboxRepository outboxRepository;
+    private final ReportSagaRepository sagaRepository;
 
     private static final DateTimeFormatter FILE_DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
 
     public CsvReportService(
             ReportService reportService,
-            FileStorageClient fileStorageClient
+            OutboxRepository outboxRepository,
+            ReportSagaRepository sagaRepository
     ) {
         this.reportService = reportService;
-        this.fileStorageClient = fileStorageClient;
+        this.outboxRepository = outboxRepository;
+        this.sagaRepository = sagaRepository;
     }
 
+    @Transactional
     public FileStorageResponse generateAndSaveVisitorsReport() {
 
         List<VisitorReportDto> visitors =
@@ -39,16 +46,33 @@ public class CsvReportService {
                 LocalDateTime.now().format(FILE_DATE_FORMAT) +
                 ".csv";
 
-        byte[] fileContent = csvContent.getBytes(StandardCharsets.UTF_8);
+        byte[] fileContent =
+                csvContent.getBytes(StandardCharsets.UTF_8);
 
-        return fileStorageClient.uploadCsv(fileName, fileContent);
+        ReportSaga saga = new ReportSaga(fileName);
+        saga.markUploadRequested();
+
+        sagaRepository.save(saga);
+
+        OutboxMessage outbox = new OutboxMessage(
+                fileName,
+                "text/csv",
+                fileContent,
+                saga.getId()
+        );
+
+        outboxRepository.save(outbox);
+
+        return new FileStorageResponse(
+                fileName,
+                "Отчёт создан и поставлен в очередь на сохранение"
+        );
     }
 
     private String convertToCsv(List<VisitorReportDto> visitors) {
 
         StringBuilder csv = new StringBuilder();
 
-        // UTF-8 BOM для корректного отображения кириллицы в Excel.
         csv.append('\uFEFF');
 
         csv.append("id,lastName,firstName,middleName,phone,email,")

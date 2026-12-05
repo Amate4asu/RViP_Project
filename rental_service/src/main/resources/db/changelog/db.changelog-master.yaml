@@ -3,3 +3,7 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-visitors-table.yaml
   - include:
       file: db/changelog/changes/002-split-full-name.yaml
+  - include:
+      file: db/changelog/changes/003-create-outbox-table.yaml
+  - include:
+      file: db/changelog/changes/004-create-report-sagas.yaml
