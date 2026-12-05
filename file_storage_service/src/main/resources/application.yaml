@@ -23,7 +23,7 @@ server:
 
 file:
   storage:
-    directory: ${FILE_STORAGE_DIRECTORY:./storagee}
+    reports-bucket: ${FILE_STORAGE_REPORTS_BUCKET:reports}
 
 management:
   endpoints:

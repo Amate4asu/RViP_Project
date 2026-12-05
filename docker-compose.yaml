@@ -22,6 +22,26 @@ services:
       timeout: 5s
       retries: 10
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rental-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - rental-network
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   app:
     build:
       context: ./rental_service
@@ -140,7 +160,7 @@ services:
     environment:
       SERVER_PORT: 8083
       FILE_STORAGE_DIRECTORY: /app/storagee
-
+      FILE_STORAGE_REPORTS_BUCKET: reports
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
@@ -161,6 +181,7 @@ volumes:
   postgres_data:
   elasticsearch_data:
   reports_data:
+  rabbitmq_data:
 
 networks:
   rental-network:
