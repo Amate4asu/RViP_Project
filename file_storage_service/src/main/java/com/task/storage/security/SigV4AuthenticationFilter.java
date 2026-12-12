@@ -30,7 +30,8 @@ public class SigV4AuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
 
         return path.startsWith("/actuator/")
-                || path.equals("/api/v1/files");
+                || path.equals("/api/v1/files")
+                || path.startsWith("/api/v1/files/download/");
     }
 
     @Override

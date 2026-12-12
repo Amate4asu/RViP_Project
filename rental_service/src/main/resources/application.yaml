@@ -32,3 +32,12 @@ management:
   tracing:
     sampling:
       probability: 1.0
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+file:
+  storage:
+    service:
+      url: ${FILE_STORAGE_SERVICE_URL:http://localhost:8083}

@@ -4,15 +4,13 @@ package com.task.storage.controller;
 import com.task.storage.dto.FileStorageResponse;
 import com.task.storage.service.ObjectService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.FileSystemResource;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.UUID;
 
@@ -74,5 +72,36 @@ public class FileController {
                 fileName,
                 "Отчёт успешно сохранён"
         );
+    }
+
+    @GetMapping("/download/{fileName:.+}")
+    public ResponseEntity<byte[]> downloadCsvFile(
+            @PathVariable String fileName
+    ) throws IOException {
+
+        if (!fileName.matches("[A-Za-z0-9._-]+\\.csv")) {
+            throw new IllegalArgumentException(
+                    "Недопустимое имя файла"
+            );
+        }
+
+        Path filePath = objectService.getFilePath(
+                reportsBucket,
+                fileName
+        );
+
+        byte[] fileContent = Files.readAllBytes(filePath);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .contentLength(fileContent.length)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(fileName)
+                                .build()
+                                .toString()
+                )
+                .body(fileContent);
     }
 }
