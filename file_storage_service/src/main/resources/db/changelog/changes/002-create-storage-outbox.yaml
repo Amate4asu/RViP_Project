@@ -1,0 +1,81 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-storage-outbox
+      author: student
+      changes:
+        - createTable:
+            tableName: storage_outbox
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: event_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: saga_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: file_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: NEW
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: attempts
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: next_attempt_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: locked_until
+                  type: TIMESTAMP WITH TIME ZONE
+
+              - column:
+                  name: published_at
+                  type: TIMESTAMP WITH TIME ZONE
+
+              - column:
+                  name: last_error
+                  type: TEXT
+
+        - createIndex:
+            tableName: storage_outbox
+            indexName: idx_storage_outbox_status_attempt
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_attempt_at

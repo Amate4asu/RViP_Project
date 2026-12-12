@@ -6,6 +6,7 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import com.task.report.entity.SagaStatus;
 
 import java.util.UUID;
 
@@ -39,6 +40,18 @@ public class ReportStoredListener {
                 .orElseThrow(() -> new IllegalStateException(
                         "Saga не найдена: " + sagaId
                 ));
+
+        if (saga.getStatus() == SagaStatus.COMPLETED) {
+            return;
+        }
+
+        if (saga.getStatus() != SagaStatus.UPLOAD_REQUESTED
+                && saga.getStatus() != SagaStatus.FILE_STORED) {
+            throw new IllegalStateException(
+                    "Нельзя завершить Saga из состояния: "
+                            + saga.getStatus()
+            );
+        }
 
         saga.markFileStored();
         saga.markCompleted();

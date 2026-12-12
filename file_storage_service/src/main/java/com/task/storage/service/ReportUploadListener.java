@@ -4,28 +4,23 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.UUID;
 
 @Component
 public class ReportUploadListener {
 
-    private final ObjectService objectService;
-    private final ReportEventPublisher eventPublisher;
+    private final ReportUploadService reportUploadService;
 
     public ReportUploadListener(
-            ObjectService objectService,
-            ReportEventPublisher eventPublisher
+            ReportUploadService reportUploadService
     ) {
-        this.objectService = objectService;
-        this.eventPublisher = eventPublisher;
+        this.reportUploadService = reportUploadService;
     }
 
     @RabbitListener(queues = "reports.queue")
     public void handleUpload(Message message) throws Exception {
 
-        byte[] csv = message.getBody();
+        byte[] content = message.getBody();
 
         String fileName = (String) message.getMessageProperties()
                 .getHeaders().get("fileName");
@@ -36,7 +31,7 @@ public class ReportUploadListener {
         String sagaIdHeader = (String) message.getMessageProperties()
                 .getHeaders().get("sagaId");
 
-        if (csv.length == 0) {
+        if (content.length == 0) {
             throw new IllegalArgumentException("Получен пустой CSV");
         }
 
@@ -50,13 +45,11 @@ public class ReportUploadListener {
 
         UUID sagaId = UUID.fromString(sagaIdHeader);
 
-        objectService.upload(
-                "reports",
+        reportUploadService.upload(
+                sagaId,
                 fileName,
-                new ByteArrayInputStream(csv),
-                contentType
+                contentType,
+                content
         );
-
-        eventPublisher.publishStored(sagaId, fileName);
     }
 }
