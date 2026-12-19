@@ -28,7 +28,25 @@ report:
   service:
     url: ${REPORT_SERVICE_URL:http://localhost:8082}
 
+file:
+  storage:
+    service:
+      url: ${FILE_STORAGE_SERVICE_URL:http://localhost:8083}
+
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+  endpoint:
+    health:
+      show-details: never
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
   tracing:
     sampling:
       probability: 1.0
@@ -36,8 +54,8 @@ management:
     metrics:
       export:
         enabled: false
-
-file:
-  storage:
-    service:
-      url: ${FILE_STORAGE_SERVICE_URL:http://localhost:8083}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT:http://jaeger:4318/v1/traces}

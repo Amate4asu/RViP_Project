@@ -10,12 +10,46 @@ spring:
             - id: rental-service
               uri: ${RENTAL_SERVICE_URL:http://localhost:8080}
               predicates:
-                - Path=/api/v1/visitors/**,/api/v1/reports/**
+                - Path=/api/v1/visitors/**,/api/v1/reports/**,/swagger-ui.html,/swagger-ui/**,/v3/api-docs/**
+            - id: rental-actuator
+              uri: ${RENTAL_SERVICE_URL:http://localhost:8080}
+              predicates:
+                - Path=/rental-actuator/**
+              filters:
+                - StripPrefix=1
 
 server:
   port: 8081
 
+security:
+  jwt:
+    secret: ${JWT_SECRET:local-development-secret-key-123456789}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+
+  user:
+    username: ${AUTH_USERNAME:student}
+    password: ${AUTH_PASSWORD:student123}
+
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+  endpoint:
+    health:
+      show-details: never
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
   tracing:
     sampling:
       probability: 1.0
+
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT:http://jaeger:4318/v1/traces}

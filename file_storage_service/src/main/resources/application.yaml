@@ -48,6 +48,11 @@ management:
   endpoint:
     health:
       show-details: never
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT:http://jaeger:4318/v1/traces}
 
 s3:
   auth:
